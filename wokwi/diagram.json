@@ -1,0 +1,69 @@
+{
+  "version": 1,
+  "author": "Kelompok Karhutla",
+  "editor": "wokwi",
+  "parts": [
+    { "type": "board-esp32-devkit-c-v4", "id": "esp", "top": 0, "left": 0, "attrs": {} },
+    {
+      "type": "wokwi-dht22",
+      "id": "dht1",
+      "top": -120,
+      "left": -140,
+      "attrs": { "temperature": "30", "humidity": "60" }
+    },
+    { "type": "wokwi-potentiometer", "id": "pot1", "top": -110, "left": 150, "attrs": {} },
+    { "type": "wokwi-led", "id": "ledM", "top": 40, "left": 220, "attrs": { "color": "red" } },
+    { "type": "wokwi-led", "id": "ledH", "top": 40, "left": 290, "attrs": { "color": "green" } },
+    {
+      "type": "wokwi-resistor",
+      "id": "r1",
+      "top": 140,
+      "left": 200,
+      "rotate": 90,
+      "attrs": { "value": "220" }
+    },
+    {
+      "type": "wokwi-resistor",
+      "id": "r2",
+      "top": 140,
+      "left": 270,
+      "rotate": 90,
+      "attrs": { "value": "220" }
+    },
+    {
+      "type": "wokwi-buzzer",
+      "id": "bz1",
+      "top": 175.2,
+      "left": -151.8,
+      "attrs": { "volume": "0.1" }
+    },
+    {
+      "type": "wokwi-pushbutton",
+      "id": "btn1",
+      "top": 60,
+      "left": -190,
+      "attrs": { "color": "blue", "label": "PUTUS LINK", "bounce": "0" }
+    }
+  ],
+  "connections": [
+    [ "esp:TX", "$serialMonitor:RX", "", [] ],
+    [ "esp:RX", "$serialMonitor:TX", "", [] ],
+    [ "dht1:VCC", "esp:3V3", "red", [] ],
+    [ "dht1:GND", "esp:GND.1", "black", [] ],
+    [ "dht1:SDA", "esp:15", "green", [] ],
+    [ "pot1:VCC", "esp:3V3", "red", [] ],
+    [ "pot1:GND", "esp:GND.1", "black", [] ],
+    [ "pot1:SIG", "esp:34", "orange", [] ],
+    [ "esp:2", "r1:1", "red", [] ],
+    [ "r1:2", "ledM:A", "red", [] ],
+    [ "ledM:C", "esp:GND.2", "black", [] ],
+    [ "esp:4", "r2:1", "green", [] ],
+    [ "r2:2", "ledH:A", "green", [] ],
+    [ "ledH:C", "esp:GND.2", "black", [] ],
+    [ "bz1:2", "esp:18", "purple", [] ],
+    [ "bz1:1", "esp:GND.1", "black", [] ],
+    [ "btn1:1.r", "esp:13", "blue", [] ],
+    [ "btn1:2.r", "esp:GND.1", "black", [] ]
+  ],
+  "dependencies": {}
+}

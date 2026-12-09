@@ -1,0 +1,102 @@
+{
+  "seed": 42,
+  "persentil_lonjakan": 0.9,
+  "min_hotspot": 5,
+  "biaya_fp": 1,
+  "biaya_fn": 5,
+  "latih_akhir": "2022-12-31",
+  "validasi": "2023-01-08 s.d. 2023-12-31",
+  "uji_mulai": "2024-01-08",
+  "ambang_terpilih": 0.3,
+  "fitur": [
+    "hs_hari_ini",
+    "hs_3hari",
+    "hs_7hari",
+    "hs_30hari",
+    "tren_hs_7hari",
+    "hujan_7hari",
+    "hujan_30hari",
+    "hari_tanpa_hujan",
+    "suhu_maks",
+    "suhu_maks_rata7",
+    "rh_min_rata7",
+    "angin_maks_rata7",
+    "penguapan_7hari",
+    "tanah_rata7",
+    "bulan_sin",
+    "bulan_cos",
+    "kab_IDN.12.10_1",
+    "kab_IDN.12.11_1",
+    "kab_IDN.12.12_1",
+    "kab_IDN.12.13_1",
+    "kab_IDN.12.14_1",
+    "kab_IDN.12.1_1",
+    "kab_IDN.12.2_1",
+    "kab_IDN.12.3_1",
+    "kab_IDN.12.4_1",
+    "kab_IDN.12.5_1",
+    "kab_IDN.12.6_1",
+    "kab_IDN.12.7_1",
+    "kab_IDN.12.8_1",
+    "kab_IDN.12.9_1"
+  ]
+}
+
+===== VALIDASI: Random Forest (baris terakhir = baseline persistensi) =====
+  Ambang  TP   FP  FN   TN  Precision  Recall    F1  Biaya total
+     0,5 447  262 218 4085      0.630   0.672 0.651         1352
+     0,3 563  585 102 3762      0.490   0.847 0.621         1095
+     0,1 631 1430  34 2917      0.306   0.949 0.463         1600
+Baseline 416  249 249 4098      0.626   0.626 0.626         1494
+----- VALIDASI: Regresi Logistik (pembanding) -----
+  Ambang  TP   FP  FN   TN  Precision  Recall    F1  Biaya total
+     0,5 496  357 169 3990      0.581   0.746 0.653         1202
+     0,3 609  706  56 3641      0.463   0.916 0.615          986
+     0,1 664 1981   1 2366      0.251   0.998 0.401         1986
+Baseline 416  249 249 4098      0.626   0.626 0.626         1494
+Jebakan akurasi: model yang SELALU menebak 'tidak ada lonjakan' sudah 86.7% akurat, padahal tidak pernah menangkap satu lonjakan pun.
+
+Ambang terpilih (biaya terkecil di VALIDASI, cFP=1, cFN=5): 0,3
+
+===== UJI: Random Forest (baris terakhir = baseline persistensi) =====
+  Ambang   TP   FP  FN    TN  Precision  Recall    F1  Biaya total
+     0,5 1394 1059 390 11969      0.568   0.781 0.658         3009
+     0,3 1617 2010 167 11018      0.446   0.906 0.598         2845
+     0,1 1737 4307  47  8721      0.287   0.974 0.444         4542
+Baseline 1124  660 660 12368      0.630   0.630 0.630         3960
+----- UJI: Regresi Logistik (pembanding) -----
+  Ambang   TP   FP  FN    TN  Precision  Recall    F1  Biaya total
+     0,5 1503 2019 281 11009      0.427   0.842 0.567         3424
+     0,3 1663 3394 121  9634      0.329   0.932 0.486         3999
+     0,1 1758 6682  26  6346      0.208   0.985 0.344         6812
+Baseline 1124  660 660 12368      0.630   0.630 0.630         3960
+Jebakan akurasi: model yang SELALU menebak 'tidak ada lonjakan' sudah 88.0% akurat, padahal tidak pernah menangkap satu lonjakan pun.
+
+10 fitur terpenting Random Forest:
+hs_7hari         0.1529
+hs_30hari        0.1428
+hs_3hari         0.1220
+bulan_sin        0.0752
+hs_hari_ini      0.0739
+hujan_30hari     0.0678
+tren_hs_7hari    0.0597
+bulan_cos        0.0528
+hujan_7hari      0.0482
+tanah_rata7      0.0307
+
+Prediksi terbaru (data s.d. 2026-12-01; cuaca ERA5 tertunda ~5 hari):
+       nama_kab  prob_lonjakan  level berlaku_sampai
+       Ketapang          0.037 RENDAH     2026-12-08
+        Sanggau          0.008 RENDAH     2026-12-08
+ Kota Pontianak          0.003 RENDAH     2026-12-08
+      Kubu Raya          0.002 RENDAH     2026-12-08
+Kota Singkawang          0.002 RENDAH     2026-12-08
+         Landak          0.001 RENDAH     2026-12-08
+        Sintang          0.001 RENDAH     2026-12-08
+   Kayong Utara          0.001 RENDAH     2026-12-08
+    Kapuas Hulu          0.000 RENDAH     2026-12-08
+     Bengkayang          0.000 RENDAH     2026-12-08
+        Sekadau          0.000 RENDAH     2026-12-08
+         Sambas          0.000 RENDAH     2026-12-08
+         Melawi          0.000 RENDAH     2026-12-08
+       Mempawah          0.000 RENDAH     2026-12-08

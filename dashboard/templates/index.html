@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Command Center Karhutla Kalbar</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<style>
+  :root { --teks:#111827; --redup:#4b5563; --garis:#d1d5db; --latar:#f3f4f6;
+          --tinggi:#b91c1c; --sedang:#b45309; --rendah:#166534; --info:#1e40af; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: system-ui, Segoe UI, Arial, sans-serif; color:var(--teks); background:var(--latar); font-size:15px; }
+  header { background:#111827; color:#fff; padding:10px 16px; display:flex; flex-wrap:wrap; gap:12px; align-items:center; }
+  header h1 { font-size:20px; margin:0; }
+  .lencana { background:#fde68a; color:#111827; padding:3px 8px; border-radius:4px; font-weight:700; font-size:13px; }
+  .putar { background:#c4b5fd; }
+  #waktu { margin-left:auto; font-size:14px; }
+  #sumber { display:flex; flex-wrap:wrap; gap:8px; padding:8px 16px; background:#fff; border-bottom:1px solid var(--garis); }
+  .chip { border:2px solid; border-radius:6px; padding:4px 8px; font-size:13px; font-weight:600; background:#fff; }
+  .chip.SEGAR { border-color:var(--rendah); color:var(--rendah); }
+  .chip.DATA-TERAKHIR, .chip.TIDAK-ADA-DATA { border-color:var(--tinggi); color:var(--tinggi); }
+  #banner { display:none; background:var(--tinggi); color:#fff; padding:8px 16px; font-weight:700; }
+  #kpi { display:grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap:10px; padding:10px 16px; }
+  .kartu { background:#fff; border:1px solid var(--garis); border-radius:8px; padding:10px 12px; }
+  .kartu .angka { font-size:30px; font-weight:800; }
+  .kartu .judul { color:var(--redup); font-size:13px; }
+  main { display:grid; grid-template-columns: 2fr 1fr; gap:10px; padding:0 16px; }
+  #peta { height:60vh; min-height:420px; border:1px solid var(--garis); border-radius:8px; }
+  #alert { background:#fff; border:1px solid var(--garis); border-radius:8px; padding:8px; height:60vh; min-height:420px; overflow:auto; }
+  .al { border-left:8px solid; padding:6px 8px; margin-bottom:8px; background:#f9fafb; }
+  .al.t3 { border-color:var(--tinggi); } .al.t2 { border-color:var(--sedang); } .al.t1 { border-color:var(--info); }
+  .al .tingkat { font-weight:800; font-size:13px; }
+  .al dl { margin:4px 0 0; display:grid; grid-template-columns: 78px 1fr; gap:2px 6px; font-size:13px; }
+  .al dt { color:var(--redup); }
+  section.bawah { display:grid; grid-template-columns: 2fr 1fr; gap:10px; padding:10px 16px 24px; }
+  table { width:100%; border-collapse:collapse; background:#fff; font-size:14px; }
+  th, td { border:1px solid var(--garis); padding:5px 7px; text-align:left; }
+  th { background:#e5e7eb; }
+  .level { color:#fff; font-weight:700; padding:2px 6px; border-radius:4px; white-space:nowrap; }
+  .level.TINGGI { background:var(--tinggi); } .level.SEDANG { background:var(--sedang); } .level.RENDAH { background:var(--rendah); }
+  .label-kab { background:rgba(255,255,255,.9); border:1px solid #111827; font-weight:700; font-size:12px; padding:1px 4px; }
+  .legenda { background:#fff; padding:8px; border:1px solid var(--garis); font-size:13px; line-height:1.6; }
+  .kotak { background:#fff; border:1px solid var(--garis); border-radius:8px; padding:8px 12px; }
+  footer { padding:0 16px 16px; color:var(--redup); font-size:13px; }
+  @media (max-width: 900px) { main, section.bawah { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>Command Center Karhutla Kalimantan Barat</h1>
+  <span class="lencana">PROTOTIPE PEMBELAJARAN — bukan sistem resmi</span>
+  {% if mode_putar_ulang %}<span class="lencana putar">MODE PUTAR ULANG: {{ mode_putar_ulang }}</span>{% endif %}
+  <span id="waktu">Memuat…</span>
+</header>
+<div id="banner"></div>
+<div id="sumber"></div>
+
+<div id="kpi">
+  <div class="kartu"><div class="judul">▲ Hotspot 48 jam (Kalbar)</div><div class="angka" id="k1">–</div></div>
+  <div class="kartu"><div class="judul">⚠ Hotspot kepercayaan tinggi ≤ 3 km permukiman</div><div class="angka" id="k2">–</div></div>
+  <div class="kartu"><div class="judul">◎ Desa di zona waspada 5 km</div><div class="angka" id="k3">–</div></div>
+  <div class="kartu"><div class="judul">■ Kabupaten risiko TINGGI / SEDANG (7 hari)</div><div class="angka" id="k4">–</div></div>
+  <div class="kartu"><div class="judul">◆ Node gambut (SIMULASI)</div><div class="angka" id="k5">–</div></div>
+</div>
+
+<main>
+  <div id="peta"></div>
+  <div id="alert"><strong>Peringatan (urut prioritas)</strong><div id="daftar-alert"></div></div>
+</main>
+
+<section class="bawah">
+  <div>
+    <h3>Tabel prioritas kabupaten</h3>
+    <table><thead><tr><th>#</th><th>Kabupaten</th><th>Risiko 7 hari</th><th>Peluang</th>
+      <th>Hotspot 7 hari</th><th>Dekat permukiman</th><th>Berlaku s.d.</th></tr></thead>
+      <tbody id="tabel-prioritas"></tbody></table>
+  </div>
+  <div class="kotak">
+    <h3>Desa di zona waspada</h3>
+    <div id="daftar-desa">–</div>
+  </div>
+</section>
+
+<footer>
+  Sumber: NASA FIRMS (VIIRS NOAA-20) · Open-Meteo (CC BY 4.0) · GADM 4.1 · © OpenStreetMap contributors.
+  Hotspot adalah deteksi panas satelit, bukan titik api terkonfirmasi atau luas terbakar; awan/asap dapat menutupi deteksi.
+  Data node sensor adalah <strong>SIMULASI</strong> (Wokwi).
+</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script>
+const peta = L.map('peta').setView([-0.1, 111.0], 7);
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
+  { maxZoom: 18, attribution: '© OpenStreetMap contributors' }).addTo(peta);
+
+const WARNA = { TINGGI: '#b91c1c', SEDANG: '#b45309', RENDAH: '#166534' };
+let lapisKab = null, lapisDinamis = L.layerGroup().addTo(peta), dataKab = null, terakhirBerhasil = null;
+
+const legenda = L.control({ position: 'bottomleft' });
+legenda.onAdd = () => {
+  const d = L.DomUtil.create('div', 'legenda');
+  d.innerHTML = '<b>Legenda</b><br>▲ merah = hotspot kepercayaan tinggi<br>● oranye = hotspot nominal/rendah<br>' +
+    '◎ arsir = zona waspada 5 km<br>◆ = node sensor (SIMULASI)<br>Kabupaten: label teks TINGGI / SEDANG / RENDAH';
+  return d;
+};
+legenda.addTo(peta);
+
+function ikon(simbol, warna, ukuran) {
+  return L.divIcon({ className: '', iconSize: [ukuran, ukuran],
+    html: `<div style="color:${warna};font-size:${ukuran}px;line-height:${ukuran}px;text-shadow:0 0 2px #fff">${simbol}</div>` });
+}
+
+async function muatKabupaten() {
+  dataKab = await (await fetch('/api/kabupaten')).json();
+}
+
+function gambarKabupaten(prediksi) {
+  const per = Object.fromEntries(prediksi.map(p => [p.kode_kab, p]));
+  if (lapisKab) peta.removeLayer(lapisKab);
+  lapisKab = L.geoJSON(dataKab, {
+    style: f => { const p = per[f.properties.kode_kab];
+      return { color: '#111827', weight: 1, fillColor: p ? WARNA[p.level] : '#9ca3af', fillOpacity: 0.25 }; },
+    onEachFeature: (f, lyr) => { const p = per[f.properties.kode_kab];
+      const teks = p ? `${p.level} ${(p.prob_lonjakan * 100).toFixed(0)}%` : 'belum ada prediksi';
+      lyr.bindTooltip(`${f.properties.nama_kab}: ${teks}`, { permanent: true, direction: 'center', className: 'label-kab' }); }
+  }).addTo(peta);
+  lapisKab.bringToBack();
+}
+
+function render(d) {
+  document.getElementById('waktu').textContent = 'Diperbarui ' + d.dibuat;
+  document.getElementById('sumber').innerHTML = d.sumber.map(s =>
+    `<span class="chip ${s.keadaan.replaceAll(' ', '-')}">${s.keadaan === 'SEGAR' ? '✔' : '✖'} ${s.nama}: ${s.keadaan} · ${s.terakhir}</span>`).join('');
+
+  document.getElementById('k1').textContent = d.kpi.hotspot_48j;
+  document.getElementById('k2').textContent = d.kpi.dekat_permukiman;
+  document.getElementById('k3').textContent = d.kpi.desa_waspada;
+  document.getElementById('k4').textContent = `${d.kpi.kab_tinggi} / ${d.kpi.kab_sedang}`;
+  document.getElementById('k5').textContent = d.kpi.node_status;
+
+  if (dataKab) gambarKabupaten(d.prediksi);
+  lapisDinamis.clearLayers();
+  if (d.zona) L.geoJSON(d.zona, { style: { color: '#b45309', weight: 2, dashArray: '6 4', fillOpacity: 0.12 } }).addTo(lapisDinamis);
+  d.hotspot.forEach(h => {
+    const tinggi = h.confidence === 'h';
+    L.marker([h.latitude, h.longitude], { icon: ikon(tinggi ? '▲' : '●', tinggi ? '#b91c1c' : '#ea580c', tinggi ? 16 : 11) })
+      .bindPopup(`<b>Hotspot ${tinggi ? 'kepercayaan tinggi' : 'nominal/rendah'}</b><br>${h.nama_kab}<br>${h.waktu_wib} WIB<br>` +
+                 `FRP ${h.frp} MW<br>${h.dekat_permukiman ? '⚠ ≤ 3 km dari permukiman' : ''}`).addTo(lapisDinamis);
+  });
+  d.node.forEach(n => L.marker([n.lat, n.lon], { icon: ikon('◆', '#1e40af', 20) })
+    .bindPopup(`<b>${n.nama}</b><br>Status: ${n.status ?? 'tidak ada data'}<br>Suhu ${n.suhu ?? '-'} °C · Gambut ${n.kelembapan_gambut ?? '-'}%<br>` +
+               `Data terakhir: ${n.terakhir}<br><b>SIMULASI</b>`).addTo(lapisDinamis));
+
+  const NAMA_TINGKAT = { 3: '⛔ AWAS', 2: '⚠ SIAGA', 1: 'ℹ INFO' };
+  document.getElementById('daftar-alert').innerHTML = d.alert.length ? d.alert.map(a => `
+    <div class="al t${a.tingkat}"><div class="tingkat">${NAMA_TINGKAT[a.tingkat]}</div>
+      <dl><dt>Apa</dt><dd>${a.apa}</dd><dt>Di mana</dt><dd>${a.dimana}</dd><dt>Kepastian</dt><dd>${a.kepastian}</dd>
+          <dt>Tindakan</dt><dd>${a.tindakan}</dd><dt>Berlaku</dt><dd>${a.berlaku}</dd></dl></div>`).join('')
+    : '<p>Tidak ada peringatan aktif.</p>';
+
+  document.getElementById('tabel-prioritas').innerHTML = d.prioritas.map((r, i) => `
+    <tr><td>${i + 1}</td><td>${r.nama_kab}</td><td><span class="level ${r.level}">${r.level}</span></td>
+    <td>${r.prob != null ? (r.prob * 100).toFixed(0) + '%' : '-'}</td><td>${r.hotspot_7hari}</td>
+    <td>${r.dekat_permukiman}</td><td>${r.berlaku_sampai}</td></tr>`).join('') ||
+    '<tr><td colspan="7">Belum ada prediksi dari model.</td></tr>';
+
+  document.getElementById('daftar-desa').innerHTML = d.desa_waspada.length
+    ? d.desa_waspada.map(x => `${x.nama_desa} (${x.nama_kec}, ${x.nama_kab})`).join('<br>') : 'Tidak ada.';
+}
+
+async function perbarui() {
+  const banner = document.getElementById('banner');
+  try {
+    const r = await fetch('/api/data');
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    const d = await r.json();
+    terakhirBerhasil = new Date();
+    banner.style.display = 'none';
+    render(d);
+  } catch (e) {
+    // Server/basis data gagal: JANGAN kosongkan peta, tetap tampilkan data terakhir + peringatan
+    banner.style.display = 'block';
+    banner.textContent = '✖ Gagal memuat data baru (' + e.message + '). Menampilkan DATA TERAKHIR' +
+      (terakhirBerhasil ? ' dari pukul ' + terakhirBerhasil.toLocaleTimeString('id-ID') : '') + '.';
+  }
+}
+
+muatKabupaten().catch(() => {}).finally(() => { perbarui(); setInterval(perbarui, 30000); });
+</script>
+</body>
+</html>
